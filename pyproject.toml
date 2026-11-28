@@ -1,0 +1,20 @@
+[project]
+name = "feed-mill-process-monitor"
+version = "0.1.0"
+description = "Local early warning for sustained throughput loss on pellet lines"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi>=0.115,<1",
+    "numpy>=2.0,<3",
+    "pyarrow>=20,<30",
+    "scikit-learn>=1.7,<2",
+    "torch>=2.8,<3",
+    "uvicorn>=0.34,<1",
+]
+
+[project.optional-dependencies]
+test = ["httpx>=0.28,<1", "pytest>=8,<10"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
