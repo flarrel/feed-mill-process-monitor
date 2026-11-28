@@ -25,7 +25,7 @@ The holdout contained 33,937 eligible windows and 3,216 positive windows. Metric
 
 The selected model alerted on 3,671 windows, including 1,515 positive windows and 2,156 false alerts. The validation limit applies to the validation set. The same frozen threshold produced 10.8 alerts per 100 windows on holdout. In variable-feed operation, it produced 18.0 alerts per 100 windows with 55.9% recall. In standard production, it produced 5.8 alerts per 100 windows with 36.3% recall. Review all line and regime slices in the generated `evaluation.json` before choosing an operating threshold for new data.
 
-## Missing temperature and support
+## Missing temperature and delayed readings
 
 For a stress test, simulate an eight-minute temperature outage at the end of every holdout window. Filling missing readings with zero while leaving the mask off triggered an alert for every window. Using the reference temperature with the missing-data mask reduced the alert rate to 11.6%, with 38.4% recall and 31.3% precision. This policy reduces alert overload in the simulated outage while leaving more positive windows unflagged than in the regular holdout.
 
@@ -39,4 +39,4 @@ The localhost API check exercised inspection, monitoring, insufficient data, lat
 
 ## Limits
 
-The window labels, regime changes, and outages come from the generator. The operator walkthrough uses generated requests. Actual plant distributions, event-level recall, useful inspection lead time, and operator outcomes require separate validation.
+The generator supplies the window labels, regime changes, and outages. The API verification uses requests drawn from the synthetic holdout. Evaluation on plant telemetry is needed to measure event-level recall, useful inspection lead time, and operator outcomes.

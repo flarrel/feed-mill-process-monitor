@@ -1,8 +1,8 @@
 # Feed Mill Process Monitor
 
-A local early-warning tool for pellet-line operators. It reads the latest one-minute telemetry from one line and estimates whether a sustained throughput drop will start within the next 30 minutes. The result is an inspection flag, routine monitoring, or a reason to withhold a prediction.
+Feed Mill Process Monitor helps pellet-line operators decide when to inspect a line. It uses the last 12 minutes of motor load, throughput, and conditioning temperature to flag a sustained throughput drop that may start within the next 30 minutes. The API also reports when readings are incomplete or a line alarm is already active.
 
-The included dataset is simulated. Use the results to evaluate the software on a reproducible scenario. Plant use requires validation on telemetry from the actual line.
+The local data generator produces synthetic pellet-line telemetry for training and evaluation. Validate the model on telemetry from the intended line before using its alerts in production.
 
 ## Run locally
 
@@ -30,7 +30,7 @@ For a quick check, pass `--runs 20` to the simulator. Generation and evaluation 
 ../runtime/venv/bin/python -m pellet_monitor.service ../runtime/experiment serve
 ```
 
-In a second terminal at the repository root, run the example suite against the server.
+In a second terminal at the repository root, verify the API responses and measure request latency.
 
 ```sh
 curl --fail http://127.0.0.1:8000/health
