@@ -56,7 +56,9 @@ def recent_window(readings: list[Reading]) -> np.ndarray | None:
     if len(readings) < HISTORY_MINUTES:
         return None
 
-    recent = readings[-HISTORY_MINUTES:]
+    # Arrival order can differ from event order during an upstream retry.
+    ordered = sorted(readings, key=lambda reading: reading.minute)
+    recent = ordered[-HISTORY_MINUTES:]
     if any(right.minute - left.minute != 1 for left, right in zip(recent, recent[1:])):
         return None
     values = np.asarray(
