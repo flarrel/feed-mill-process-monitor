@@ -44,3 +44,25 @@ def test_feature_windows_end_at_anchor_and_encode_missing_temperature():
     before = tabular_features(windows)
     rows[12:] = -100
     np.testing.assert_array_equal(tabular_features(feature_windows(rows, np.array([11]))), before)
+
+
+def test_generation_failure_leaves_destination_available_for_retry(tmp_path, monkeypatch):
+    from pellet_monitor import simulate
+
+    def interrupt(run_id, runs, seed):
+        if run_id == 2:
+            raise RuntimeError("test interruption")
+        return simulate_run(run_id, runs, seed)
+
+    destination = tmp_path / "data"
+    with monkeypatch.context() as patch:
+        patch.setattr(simulate, "simulate_run", interrupt)
+        with pytest.raises(RuntimeError, match="test interruption"):
+            generate(destination, 20)
+    assert not destination.exists()
+    assert list(tmp_path.iterdir()) == []
+
+    generate(destination, 20)
+    with pytest.raises(FileExistsError):
+        generate(destination, 20)
+    assert read_dataset(destination)[1]["rows"] == 20 * MINUTES_PER_RUN

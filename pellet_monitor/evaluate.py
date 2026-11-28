@@ -10,6 +10,7 @@ from threadpoolctl import threadpool_limits
 
 from .dataset import read_dataset, read_runs
 from .models import MODEL_NAMES, fit_models, load_scorer
+from .output import new_output_dir
 from .simulate import LINE_COUNT, REGIMES, SEED
 from .telemetry import HISTORY_MINUTES, SENSORS
 
@@ -71,8 +72,12 @@ def demo_requests(source: Path, predictions: np.ndarray, threshold: float) -> di
 
 
 def evaluate(source: Path, output: Path, seed: int = SEED) -> dict:
+    with new_output_dir(output) as staged:
+        return run_evaluation(source, staged, seed)
+
+
+def run_evaluation(source: Path, output: Path, seed: int) -> dict:
     splits, ingestion = read_dataset(source)
-    output.mkdir(parents=True, exist_ok=False)
     train, validation, test = (splits[key] for key in ("train", "validation", "test"))
     if any(split.labels.size == 0 or np.unique(split.labels).size < 2 for split in splits.values()):
         raise ValueError("Each split must include both classes")

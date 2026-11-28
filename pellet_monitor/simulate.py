@@ -7,6 +7,7 @@ import numpy as np
 import pyarrow as pa
 import pyarrow.parquet as pq
 
+from .output import new_output_dir
 from .telemetry import DECISION_INTERVAL, HISTORY_MINUTES, HORIZON_MINUTES, SENSORS
 
 MINUTES_PER_RUN = 500
@@ -96,22 +97,14 @@ def simulate_run(run_id: int, total_runs: int, seed: int) -> pa.Table:
 def generate(destination: Path, runs: int, seed: int = SEED) -> None:
     if runs < 20:
         raise ValueError("Use at least 20 runs for chronological train, validation, and test splits")
-    destination.mkdir(parents=True, exist_ok=False)
-    writer = None
-    active_split = None
-    try:
-        for run_id in range(runs):
-            split = split_for_run(run_id, runs)
-            table = simulate_run(run_id, runs, seed)
-            if split != active_split:
-                if writer is not None:
-                    writer.close()
-                writer = pq.ParquetWriter(destination / f"{split}.parquet", table.schema, compression="zstd")
-                active_split = split
-            writer.write_table(table)
-    finally:
-        if writer is not None:
-            writer.close()
+    with new_output_dir(destination) as output:
+        boundaries = (0, runs * 3 // 5, runs * 4 // 5, runs)
+        for split, first, last in zip(SPLITS, boundaries, boundaries[1:]):
+            first_run = simulate_run(first, runs, seed)
+            with pq.ParquetWriter(output / f"{split}.parquet", first_run.schema, compression="zstd") as writer:
+                writer.write_table(first_run)
+                for run_id in range(first + 1, last):
+                    writer.write_table(simulate_run(run_id, runs, seed))
 
 
 def main() -> None:
